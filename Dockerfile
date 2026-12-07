@@ -11,7 +11,9 @@ RUN apk upgrade --no-cache && apk add --no-cache git ca-certificates
 
 WORKDIR /src
 RUN git clone --depth 1 --branch v1.260327.0 https://github.com/XTLS/Xray-core.git . \
- && go get golang.org/x/crypto@v0.52.0 github.com/klauspost/compress@v1.18.7 \
+ && go get golang.org/x/crypto@v0.52.0 \
+          github.com/klauspost/compress@v1.18.7 \
+          google.golang.org/grpc@v1.83.2 \
  && go mod tidy \
  && go build -trimpath -buildvcs=false -ldflags="-s -w" -o /out/xray ./main \
  && /out/xray version
