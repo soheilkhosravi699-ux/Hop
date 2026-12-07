@@ -1,17 +1,17 @@
-fastapi>=0.116
-uvicorn[standard]>=0.35
-httpx[http2]>=0.28
+fastapi==0.165.2
+uvicorn[standard]==0.56.0
+httpx[http2]==0.29.0
 # websockets 13.x keeps the extra_headers kwarg used by the panel's clients.
-websockets>=13.1,<14
-aiofiles>=24.1
-qrcode[pil]>=8.0
-pillow>=11.3
-psutil>=7
-cryptography>=45
-pysocks>=1.7.1
-python-multipart>=0.0.20
+websockets==13.1
+aiofiles==25.1.0
+qrcode[pil]==8.2
+pillow==13.0.0
+psutil==7.2.2
+cryptography==51.0.1
+pysocks==1.7.1
+python-multipart==0.0.34
 
-pycountry>=24.6.1
+pycountry==26.2.16
 
 # Transitive pin: anyio 3.7.1 has a critical advisory (PYSEC-2026-4025).
-anyio>=4.14.2
+anyio==4.16.0
