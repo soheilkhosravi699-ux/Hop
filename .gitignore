@@ -1,0 +1,4 @@
+*.pyc
+.venv/
+.verify/
+__pycache__/
