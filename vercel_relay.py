@@ -29,6 +29,10 @@ _DELETE_TIMEOUT = httpx.Timeout(30.0, connect=15.0)
 _SKIP_DIR_NAMES = {"node_modules", ".vercel", ".git"}
 # NOTICE.md is repository documentation and is not deployed into the relay project.
 _SKIP_FILE_NAMES = {"NOTICE.md"}
+# The relay manifest is stored as package.json.tpl so this Python repository is
+# not mistaken for a Node application; the uploaded deployment gets the real
+# name Vercel expects.
+_UPLOAD_FILE_RENAMES = {"package.json.tpl": "package.json"}
 
 
 class VercelError(RuntimeError):
@@ -47,7 +51,9 @@ def _collect_files(base: Path) -> list[dict]:
             continue
         if path.name in _SKIP_FILE_NAMES:
             continue
-        rel = path.relative_to(base).as_posix()
+        parts = list(path.relative_to(base).parts)
+        parts[-1] = _UPLOAD_FILE_RENAMES.get(parts[-1], parts[-1])
+        rel = "/".join(parts)
         files.append({
             "file": rel,
             "data": base64.b64encode(path.read_bytes()).decode("ascii"),
