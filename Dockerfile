@@ -1,3 +1,22 @@
+# ---- Xray build stage -------------------------------------------------------
+# The repository ships a prebuilt Xray binary whose Go modules are outdated.
+# Rebuild it from the pinned upstream release with the patched modules so the
+# runtime image only contains current code.
+FROM golang:1.26-alpine AS xray-build
+
+ENV CGO_ENABLED=0 \
+    GOFLAGS=-mod=mod
+
+RUN apk upgrade --no-cache && apk add --no-cache git ca-certificates
+
+WORKDIR /src
+RUN git clone --depth 1 --branch v1.260327.0 https://github.com/XTLS/Xray-core.git . \
+ && go get golang.org/x/crypto@v0.52.0 github.com/klauspost/compress@v1.18.7 \
+ && go mod tidy \
+ && go build -trimpath -buildvcs=false -ldflags="-s -w" -o /out/xray ./main \
+ && /out/xray version
+
+# ---- Runtime image ----------------------------------------------------------
 FROM python:3.13-alpine
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
@@ -50,6 +69,10 @@ RUN pip install --no-cache-dir -r requirements.txt
 
 # Application source
 COPY . .
+
+# Use the freshly built Xray binary instead of the checked-in one.
+COPY --from=xray-build /out/xray /app/xray/xray
+RUN chmod 0755 /app/xray/xray
 
 # Fail early if the main Python modules contain syntax errors.
 RUN python -m py_compile main.py vercel_relay.py relays.py
